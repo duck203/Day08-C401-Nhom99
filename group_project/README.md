@@ -25,7 +25,7 @@ Chainlit/Streamlit → Retrieval (Task 9) → Generation (Task 10) → Display
 
 ## Yêu cầu 2: RAG Evaluation Pipeline
 
-Sử dụng **1 trong 3 framework** sau để evaluate pipeline RAG của nhóm:
+Nhóm chọn **DeepEval** làm framework chính để evaluate pipeline RAG. Script hiện có fallback local-compatible để demo vẫn chạy được khi máy chưa cài DeepEval hoặc thiếu judge API.
 
 ### Framework lựa chọn
 
@@ -151,10 +151,19 @@ run_dashboard()
 
 ### Deliverable Evaluation
 
-- [ ] File `group_project/evaluation/golden_dataset.json` — 15+ cặp Q&A
-- [ ] File `group_project/evaluation/eval_pipeline.py` — script chạy evaluation
-- [ ] File `group_project/evaluation/results.md` — bảng điểm + phân tích
-- [ ] So sánh A/B ít nhất 2 configs
+- [x] File `group_project/evaluation/golden_dataset.json` — 15+ cặp Q&A
+- [x] File `group_project/evaluation/eval_pipeline.py` — script chạy evaluation
+- [x] File `group_project/evaluation/results.md` — bảng điểm + phân tích
+- [x] So sánh A/B ít nhất 2 configs
+
+### Chạy DeepEval thật
+
+```bash
+pip install deepeval
+python group_project/evaluation/eval_pipeline.py
+```
+
+Nếu chưa có judge API tương thích, script sẽ tự fallback sang local metrics gồm faithfulness, answer relevance, context recall và context precision.
 
 ---
 
@@ -171,7 +180,15 @@ run_dashboard()
 ## Kiến Trúc Hệ Thống
 
 ```
-[Vẽ diagram kiến trúc ở đây]
+Streamlit app
+  ├── Chat UI / Search UI
+  ├── Task 10: generate_with_citation()
+  ├── Task 9: retrieve()
+  │     ├── Task 5: semantic_search() - local hashed embedding
+  │     ├── Task 6: lexical_search() - BM25
+  │     ├── Task 7: RRF + reranking
+  │     └── Task 8: PageIndex/local vectorless fallback
+  └── data/standardized/*.md
 ```
 
 ---
@@ -180,10 +197,11 @@ run_dashboard()
 
 | Thành viên | MSSV | Nhiệm vụ | Trạng thái |
 |-----------|------|----------|------------|
-| | | | |
-| | | | |
-| | | | |
-| | | | |
+| Phùng Hữu Uy | 2A202600886 | Thu thập văn bản pháp luật, crawl bài báo, chuẩn hóa dữ liệu đầu vào `data/landing` và `data/standardized` | Done |
+| Lương Trung Đức | 2A202600704 | Chunking, embedding, indexing vector store, kiểm tra chất lượng index và rebuild `data/rag_index.json` | Done |
+| Nguyễn Văn Dưỡng | 2A202600967 | Semantic search, lexical search BM25, RRF/reranking và fallback retrieval pipeline | Done |
+| Chu Hồng Minh | 2A202600845 | Generation có citation, prompt, document reordering, kiểm soát hallucination và source mapping | Done |
+| Nguyễn Nhật Quang | 2A202600813 | Streamlit chatbot UI, conversation memory, hiển thị source documents, golden dataset và evaluation report | Done |
 
 ---
 
@@ -191,12 +209,15 @@ run_dashboard()
 
 ```bash
 # Cài đặt dependencies
-pip install -r requirements.txt
+pip install -r requirements-lite.txt
+# hoặc cài full optional stack:
+# pip install -r requirements.txt
 
 # Chạy app
-streamlit run app.py
-# hoặc
-chainlit run app.py
+streamlit run group_project/app.py
+
+# Chạy evaluation
+python group_project/evaluation/eval_pipeline.py
 ```
 
 ---

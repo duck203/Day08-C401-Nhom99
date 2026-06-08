@@ -1,0 +1,28 @@
+# Minimal dependencies to run the completed Day08 lab reliably.
+# Heavy optional packages such as crawl4ai, sentence-transformers and deepeval
+# are intentionally omitted because the code has local/API fallbacks.
+
+python-dotenv>=1.0.0
+requests>=2.31.0
+openai>=1.30.0
+google-genai>=1.0.0
+
+# Task 3 - Document conversion
+markitdown>=0.1.0
+
+# Task 4 - Chunking
+langchain-text-splitters>=0.2.0
+
+# Task 5/6/7 - Retrieval and reranking
+rank-bm25>=0.2.2
+weaviate-client>=4.5.0
+
+# Task 8 - PageIndex optional SDK
+pageindex>=0.1.0
+
+# Group project UI
+streamlit>=1.35.0
+starlette>=0.47.2
+
+# Test runner
+pytest>=8.0.0

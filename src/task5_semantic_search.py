@@ -9,6 +9,22 @@ Yêu cầu:
     - Phải tương thích với embedding model và vector store ở Task 4
 """
 
+import math
+import os
+
+from .task4_chunking_indexing import _hash_embedding, load_or_build_index
+
+_WEAVIATE_UNAVAILABLE = False
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    if not a or not b:
+        return 0.0
+    return sum(x * y for x, y in zip(a, b)) / (
+        (math.sqrt(sum(x * x for x in a)) or 1.0) *
+        (math.sqrt(sum(y * y for y in b)) or 1.0)
+    )
+
 
 def semantic_search(query: str, top_k: int = 10) -> list[dict]:
     """
@@ -26,37 +42,58 @@ def semantic_search(query: str, top_k: int = 10) -> list[dict]:
         }
         Sorted by score descending.
     """
-    # TODO: Implement semantic search
-    #
-    # Bước 1: Embed query bằng cùng model ở Task 4
-    # Bước 2: Query vector store (cosine similarity)
-    # Bước 3: Return top_k results
-    #
-    # Ví dụ với Weaviate:
-    # import weaviate
-    # from sentence_transformers import SentenceTransformer
-    #
-    # model = SentenceTransformer("BAAI/bge-m3")
-    # query_embedding = model.encode(query).tolist()
-    #
-    # client = weaviate.connect_to_local()
-    # collection = client.collections.get("DrugLawDocs")
-    #
-    # results = collection.query.near_vector(
-    #     near_vector=query_embedding,
-    #     limit=top_k,
-    #     return_metadata=MetadataQuery(distance=True)
-    # )
-    #
-    # return [
-    #     {
-    #         "content": obj.properties["content"],
-    #         "score": 1 - obj.metadata.distance,  # distance → similarity
-    #         "metadata": {"source": obj.properties["source"], ...}
-    #     }
-    #     for obj in results.objects
-    # ]
-    raise NotImplementedError("Implement semantic_search")
+    query_embedding = _hash_embedding(query)
+
+    weaviate_url = os.getenv("WEAVIATE_URL", "")
+    weaviate_api_key = os.getenv("WEAVIATE_API_KEY", "")
+    use_weaviate = os.getenv("USE_WEAVIATE", "false").lower() == "true"
+    global _WEAVIATE_UNAVAILABLE
+    if use_weaviate and weaviate_url and not _WEAVIATE_UNAVAILABLE:
+        try:
+            import weaviate
+            from weaviate.auth import AuthApiKey
+            from weaviate.classes.query import MetadataQuery
+
+            client = weaviate.connect_to_weaviate_cloud(
+                cluster_url=weaviate_url,
+                auth_credentials=AuthApiKey(weaviate_api_key) if weaviate_api_key else None,
+            )
+            collection = client.collections.get("DrugLawDocs")
+            response = collection.query.near_vector(
+                near_vector=query_embedding,
+                limit=top_k,
+                return_metadata=MetadataQuery(distance=True),
+            )
+            results = []
+            for obj in response.objects:
+                distance = getattr(obj.metadata, "distance", 1.0) or 0.0
+                results.append({
+                    "content": obj.properties.get("content", ""),
+                    "score": float(1 - distance),
+                    "metadata": {
+                        "source": obj.properties.get("source", ""),
+                        "type": obj.properties.get("doc_type", ""),
+                        "path": obj.properties.get("path", ""),
+                    },
+                })
+            client.close()
+            if results:
+                return results
+        except Exception as exc:
+            _WEAVIATE_UNAVAILABLE = True
+            print(f"⚠ Weaviate semantic search unavailable, using local index: {exc}")
+
+    scored = []
+    for chunk in load_or_build_index():
+        score = _cosine(query_embedding, chunk.get("embedding", []))
+        scored.append({
+            "content": chunk["content"],
+            "score": float(score),
+            "metadata": chunk.get("metadata", {}),
+            "embedding": chunk.get("embedding", []),
+        })
+    scored.sort(key=lambda item: item["score"], reverse=True)
+    return scored[:top_k]
 
 
 if __name__ == "__main__":

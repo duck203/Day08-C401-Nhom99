@@ -22,11 +22,44 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).parent.parent / "data" / "landing" / "legal"
 
+LEGAL_DOCS = {
+    "luat-phong-chong-ma-tuy-2021.pdf": "https://congan.sonla.gov.vn/wp-content/uploads/2022/05/1.-Luat-PCMT-2021.pdf",
+    "nghi-dinh-105-2021.pdf": "https://congan.sonla.gov.vn/wp-content/uploads/2022/05/2.-ND-105.pdf",
+    "nghi-dinh-57-2022-danh-muc-chat-ma-tuy.pdf": "https://congbao.chinhphu.vn/tai-ve-van-ban-so-57-2022-nd-cp-37734-41623?format=pdf",
+    "luat-sua-doi-bo-luat-hinh-su-2017.pdf": "https://congbao.chinhphu.vn/tai-ve-van-ban-so-12-2017-qh14-24289-18538?format=pdf",
+}
+
 
 def setup_directory():
     """Tạo thư mục data/landing/legal/ nếu chưa có."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     print(f"✓ Thư mục đã sẵn sàng: {DATA_DIR}")
+
+
+def download_file(url: str, filename: str):
+    """Tải một văn bản pháp luật từ URL công khai."""
+    import requests
+
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()
+    filepath = DATA_DIR / filename
+    filepath.write_bytes(response.content)
+    print(f"✓ Đã tải: {filepath}")
+    return filepath
+
+
+def ensure_legal_documents():
+    """Tải các văn bản pháp luật gốc nếu chưa có trong thư mục landing/legal."""
+    setup_directory()
+    downloaded = []
+    for filename, url in LEGAL_DOCS.items():
+        path = DATA_DIR / filename
+        if path.exists() and path.stat().st_size > 1024:
+            print(f"✓ Đã có: {path}")
+            downloaded.append(path)
+        else:
+            downloaded.append(download_file(url, filename))
+    return downloaded
 
 
 # TODO: Tải file PDF/DOCX về DATA_DIR
@@ -44,4 +77,4 @@ def setup_directory():
 
 
 if __name__ == "__main__":
-    setup_directory()
+    ensure_legal_documents()

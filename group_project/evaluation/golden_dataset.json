@@ -1,17 +1,77 @@
 [
   {
-    "question": "Hình phạt cho tội tàng trữ trái phép chất ma tuý theo Điều 249 Bộ luật Hình sự?",
-    "expected_answer": "Phạt tù từ 1 đến 5 năm đối với trường hợp tàng trữ từ 1g đến dưới 5g heroin hoặc cocaine, hoặc chất ma tuý khác với khối lượng tương đương.",
-    "expected_context": "Bộ luật Hình sự 2015, Điều 249"
+    "question": "Hình phạt cơ bản cho tội tàng trữ trái phép chất ma túy theo Điều 249 là gì?",
+    "expected_answer": "Khung cơ bản có thể bị phạt tù từ 1 năm đến 5 năm tùy loại chất, khối lượng và tình tiết.",
+    "expected_context": "Bộ luật Hình sự 2015 sửa đổi 2017 - Điều 249"
   },
   {
-    "question": "Luật Phòng chống ma tuý 2021 quy định những hình thức cai nghiện nào?",
-    "expected_answer": "Cai nghiện tự nguyện tại gia đình, cai nghiện tự nguyện tại cộng đồng, cai nghiện tự nguyện tại cơ sở cai nghiện, và cai nghiện bắt buộc tại cơ sở cai nghiện.",
-    "expected_context": "Luật Phòng chống ma tuý 2021, Chương V"
+    "question": "Điều 249 áp dụng cho hành vi nào?",
+    "expected_answer": "Áp dụng cho hành vi tàng trữ trái phép chất ma túy không nhằm mua bán, vận chuyển hoặc sản xuất.",
+    "expected_context": "Bộ luật Hình sự 2015 sửa đổi 2017 - Điều 249"
   },
   {
-    "question": "Danh mục các chất ma tuý thuộc nhóm I theo quy định pháp luật Việt Nam gồm những chất nào?",
-    "expected_answer": "Nhóm I gồm các chất ma tuý tuyệt đối cấm sử dụng trong y học và đời sống, bao gồm heroin, cocaine, methamphetamine, MDMA (ecstasy), cannabis (cần sa), và các chất tương tự.",
-    "expected_context": "Nghị định 57/2022/NĐ-CP, Phụ lục I"
+    "question": "Luật Phòng chống ma túy 2021 quy định các hình thức cai nghiện nào?",
+    "expected_answer": "Cai nghiện tự nguyện tại gia đình, tại cộng đồng, tại cơ sở cai nghiện và cai nghiện bắt buộc tại cơ sở cai nghiện.",
+    "expected_context": "Luật Phòng, chống ma túy 2021"
+  },
+  {
+    "question": "Người nghiện ma túy có trách nhiệm gì theo Luật Phòng chống ma túy 2021?",
+    "expected_answer": "Người nghiện có trách nhiệm khai báo tình trạng nghiện, chấp hành xác định tình trạng nghiện và tham gia hình thức cai nghiện phù hợp.",
+    "expected_context": "Luật Phòng, chống ma túy 2021"
+  },
+  {
+    "question": "Gia đình và chính quyền địa phương có vai trò gì trong cai nghiện?",
+    "expected_answer": "Gia đình, cơ quan, tổ chức và chính quyền địa phương hỗ trợ quản lý, giáo dục và giúp người nghiện tái hòa nhập cộng đồng.",
+    "expected_context": "Luật Phòng, chống ma túy 2021"
+  },
+  {
+    "question": "Nghị định 57/2022/NĐ-CP dùng để làm gì?",
+    "expected_answer": "Nghị định ban hành danh mục chất ma túy và tiền chất làm căn cứ quản lý, xử lý vi phạm, điều tra và kiểm soát sử dụng.",
+    "expected_context": "Nghị định 57/2022/NĐ-CP"
+  },
+  {
+    "question": "Nhóm I trong danh mục chất ma túy được mô tả thế nào?",
+    "expected_answer": "Nhóm I là các chất ma túy tuyệt đối cấm sử dụng trong y học và đời sống, trừ trường hợp đặc biệt theo quy định.",
+    "expected_context": "Nghị định 57/2022/NĐ-CP"
+  },
+  {
+    "question": "Các ví dụ chất ma túy được nhắc trong corpus gồm gì?",
+    "expected_answer": "Các ví dụ gồm heroin, cocaine, methamphetamine, MDMA, cannabis, amphetamine và các chất tương tự.",
+    "expected_context": "Nghị định 57/2022/NĐ-CP; Bộ luật Hình sự 2015"
+  },
+  {
+    "question": "Vì sao khi trả lời câu hỏi pháp lý cần nêu rõ nguồn?",
+    "expected_answer": "Vì câu trả lời pháp lý cần căn cứ vào nguồn, điều khoản và không suy đoán khi thiếu bằng chứng.",
+    "expected_context": "Bộ luật Hình sự 2015 sửa đổi 2017 - Điều 249"
+  },
+  {
+    "question": "Bài báo về chuyên gia pháp lý giải thích điều gì?",
+    "expected_answer": "Bài báo giải thích tội tàng trữ trái phép chất ma túy cần xem xét hành vi, loại chất, khối lượng và mục đích.",
+    "expected_context": "article_04"
+  },
+  {
+    "question": "Truyền thông cần làm gì khi đưa tin vụ việc ma túy?",
+    "expected_answer": "Truyền thông cần cite nguồn rõ ràng và tách bạch thông tin tố tụng với bình luận cá nhân.",
+    "expected_context": "article_05"
+  },
+  {
+    "question": "Bài viết về quản lý nghệ sĩ khuyến nghị gì?",
+    "expected_answer": "Khuyến nghị công ty giải trí có quy tắc đạo đức, kiểm tra rủi ro và giáo dục phòng chống ma túy.",
+    "expected_context": "article_02"
+  },
+  {
+    "question": "Công chúng tranh luận gì về người nổi tiếng liên quan ma túy?",
+    "expected_answer": "Công chúng tranh luận về trách nhiệm của người nổi tiếng, việc tuân thủ pháp luật, đưa tin có căn cứ và quyền riêng tư.",
+    "expected_context": "article_03"
+  },
+  {
+    "question": "RAG pipeline cần làm gì nếu hybrid search có score thấp?",
+    "expected_answer": "Pipeline cần fallback sang PageIndex hoặc cơ chế vectorless/local fallback để tìm kết quả thay thế.",
+    "expected_context": "Task 9 retrieval pipeline"
+  },
+  {
+    "question": "Generation có citation phải xử lý thế nào khi thiếu evidence?",
+    "expected_answer": "Generator phải nói không thể xác minh thông tin từ nguồn hiện có thay vì suy đoán.",
+    "expected_context": "Task 10 generation"
   }
 ]

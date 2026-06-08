@@ -27,6 +27,49 @@ DEFAULT_TOP_K = 5
 RERANK_METHOD = "cross_encoder"  # "cross_encoder" | "mmr" | "rrf"
 
 
+LEGAL_INTENT_TERMS = [
+    "đi tù", "phạt tù", "hình phạt", "mức án", "bao nhiêu năm",
+    "điều", "bộ luật", "luật", "nghị định", "tàng trữ", "sử dụng",
+    "cai nghiện", "ma túy", "ma tuý",
+]
+
+
+def _is_legal_query(query: str) -> bool:
+    text = query.lower()
+    return any(term in text for term in LEGAL_INTENT_TERMS) and ("ma túy" in text or "ma tuý" in text)
+
+
+def _expand_legal_query(query: str) -> str:
+    if not _is_legal_query(query):
+        return query
+    return (
+        f"{query}\n"
+        "Từ khóa pháp lý liên quan: sử dụng trái phép chất ma túy, tàng trữ trái phép chất ma túy, "
+        "Điều 249 Bộ luật Hình sự, phạt tù, cai nghiện, Luật Phòng chống ma túy 2021, "
+        "Nghị định 105/2021, danh mục chất ma túy."
+    )
+
+
+def _boost_legal_results(query: str, results: list[dict]) -> list[dict]:
+    if not _is_legal_query(query):
+        return results
+    boosted = []
+    for item in results:
+        copy = item.copy()
+        metadata = copy.get("metadata", {})
+        content = copy.get("content", "").lower()
+        source = metadata.get("source", "").lower()
+        if metadata.get("type") == "legal":
+            copy["score"] = float(copy.get("score", 0.0)) + 0.35
+        if "điều 249" in content or "dieu 249" in content or "bo-luat-hinh-su" in source:
+            copy["score"] = float(copy.get("score", 0.0)) + 0.25
+        if "luật phòng" in content or "luat-phong-chong-ma-tuy" in source:
+            copy["score"] = float(copy.get("score", 0.0)) + 0.12
+        boosted.append(copy)
+    boosted.sort(key=lambda item: item.get("score", 0.0), reverse=True)
+    return boosted
+
+
 def retrieve(
     query: str,
     top_k: int = DEFAULT_TOP_K,
@@ -61,32 +104,28 @@ def retrieve(
             'source': str  # 'hybrid' hoặc 'pageindex'
         }
     """
-    # TODO: Implement full retrieval pipeline
-    #
-    # Step 1: Song song chạy semantic + lexical
-    # dense_results = semantic_search(query, top_k=top_k * 2)
-    # sparse_results = lexical_search(query, top_k=top_k * 2)
-    #
-    # Step 2: Merge bằng RRF
-    # merged = rerank_rrf([dense_results, sparse_results], top_k=top_k * 2)
-    # for item in merged:
-    #     item["source"] = "hybrid"
-    #
-    # Step 3: Rerank
-    # if use_reranking and merged:
-    #     final_results = rerank(query, merged, top_k=top_k, method=RERANK_METHOD)
-    # else:
-    #     final_results = merged[:top_k]
-    #
-    # Step 4: Check threshold → fallback
-    # if not final_results or final_results[0]["score"] < score_threshold:
-    #     print(f"  ⚠ Hybrid score ({final_results[0]['score']:.3f} if final_results else 0}) "
-    #           f"< threshold ({score_threshold}). Fallback → PageIndex")
-    #     fallback = pageindex_search(query, top_k=top_k)
-    #     return fallback
-    #
-    # return final_results[:top_k]
-    raise NotImplementedError("Implement retrieve")
+    retrieval_query = _expand_legal_query(query)
+    dense_results = semantic_search(retrieval_query, top_k=top_k * 3)
+    sparse_results = lexical_search(retrieval_query, top_k=top_k * 3)
+
+    merged = rerank_rrf([dense_results, sparse_results], top_k=top_k * 3)
+    for item in merged:
+        item["source"] = "hybrid"
+    merged = _boost_legal_results(query, merged)
+
+    if use_reranking and merged:
+        final_results = rerank(retrieval_query, merged, top_k=top_k, method=RERANK_METHOD)
+        for item in final_results:
+            item["source"] = "hybrid"
+        final_results = _boost_legal_results(query, final_results)[:top_k]
+    else:
+        final_results = merged[:top_k]
+
+    if not final_results or final_results[0]["score"] < score_threshold:
+        fallback = pageindex_search(retrieval_query, top_k=top_k * 2)
+        return _boost_legal_results(query, fallback)[:top_k]
+
+    return final_results[:top_k]
 
 
 if __name__ == "__main__":
